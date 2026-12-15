@@ -2,7 +2,7 @@ import { Music, Pause, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { updateSettings, useLoadedSettings } from '@/db/settings';
 import { DUCKED_VOLUME_FACTOR, useMixer } from '@/services/audio/mixer';
-import { DEFAULT_TRACK, findTrack, MUSIC_TRACKS } from './tracks';
+import { DEFAULT_TRACK, findTrack, MUSIC_TRACKS, type MusicTrack } from './tracks';
 
 /**
  * Floating background-music player, ported from the English extension's
@@ -10,6 +10,12 @@ import { DEFAULT_TRACK, findTrack, MUSIC_TRACKS } from './tracks';
  * the first user gesture, and a close button.
  */
 export function MusicPlayer() {
+  // A build whose music policy excludes every track ships no player at all.
+  if (!DEFAULT_TRACK) return null;
+  return <MusicPlayerWithTracks defaultTrack={DEFAULT_TRACK} />;
+}
+
+function MusicPlayerWithTracks({ defaultTrack }: { defaultTrack: MusicTrack }) {
   const settings = useLoadedSettings();
   const audioRef = useRef<HTMLAudioElement>(null);
   const autoplayArmed = useRef(false);
@@ -19,7 +25,7 @@ export function MusicPlayer() {
   const [volumeDraft, setVolumeDraft] = useState<number | null>(null);
   const ducked = useMixer((state) => state.duckReasons.length > 0);
 
-  const track = findTrack(settings?.musicTrack ?? DEFAULT_TRACK.id);
+  const track = findTrack(settings?.musicTrack ?? defaultTrack.id) ?? defaultTrack;
   const volume = volumeDraft ?? settings?.musicVolume ?? 0.4;
 
   // Load the selected track imperatively so a re-render never restarts playback.

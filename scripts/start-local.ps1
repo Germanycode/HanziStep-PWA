@@ -29,6 +29,9 @@ if (-not (Test-Path -LiteralPath $manifest)) {
 # stale dist/index.html left by an earlier Claude or developer run.
 Write-Host 'Validating data and building the current source...'
 Invoke-Npm -Arguments @('run', 'data:validate') -FailureMessage 'Data validation failed.'
+# This launcher serves the owner's private copy, so it keeps every music track.
+# Public builds default to licence-verified tracks only (see docs/MUSIC_LEDGER.md).
+$env:HANZISTEP_MUSIC = 'all'
 Invoke-Npm -Arguments @('run', 'build', '--ignore-scripts') -FailureMessage 'App build failed.'
 
 # Saved progress lives in IndexedDB for this exact origin, so the port never changes.

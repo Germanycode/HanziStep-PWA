@@ -67,7 +67,7 @@ export const DATA_SOURCES: readonly DataSource[] = [
   {
     name: 'Nhạc nền và âm thanh đúng/sai',
     usage: 'Nhạc học tập, âm báo đúng/sai (mang sang từ English Extension)',
-    license: 'Theo nguồn gốc trong English Extension (các track "the_mountain" từ Pixabay)',
+    license: 'Pixabay Content License cho các track The_Mountain; xem docs/MUSIC_LEDGER.md',
     url: 'https://pixabay.com/music/',
     attribution: 'The Mountain (Pixabay) và các tệp đi kèm extension',
   },
