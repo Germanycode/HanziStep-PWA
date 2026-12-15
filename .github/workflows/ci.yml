@@ -26,6 +26,14 @@ jobs:
       - run: npm run size
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      - name: Keep Playwright traces when a browser test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: hanzistep-${{ github.sha }}
