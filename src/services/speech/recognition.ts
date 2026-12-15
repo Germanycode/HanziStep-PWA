@@ -89,6 +89,15 @@ export function recognitionSupport(): RecognitionSupport {
   return { supported, engine, onDevice: null, note: ENGINE_NOTES[engine] };
 }
 
+/**
+ * Chromium on desktop Linux crashes the whole tab when asked about on-device
+ * recognition (SpeechRecognition.available with processLocally), and a crash
+ * cannot be caught, so the question is not asked there.
+ */
+export function canAskOnDevice(userAgent: string): boolean {
+  return !(/Linux/.test(userAgent) && !/Android/.test(userAgent));
+}
+
 /** Asks the browser whether zh-CN can be recognised on device, when it can answer. */
 export async function checkOnDevice(): Promise<boolean | null> {
   const scope = (typeof window === 'undefined' ? {} : window) as unknown as {
@@ -96,6 +105,7 @@ export async function checkOnDevice(): Promise<boolean | null> {
   };
   const available = scope.SpeechRecognition?.available;
   if (typeof available !== 'function') return null;
+  if (typeof navigator !== 'undefined' && !canAskOnDevice(navigator.userAgent)) return null;
   try {
     const result = await available({ langs: ['zh-CN'], processLocally: true });
     return typeof result === 'string' ? result === 'available' : Boolean(result);
