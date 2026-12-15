@@ -33,6 +33,17 @@ describe('extractClassifiers', () => {
     expect(extractClassifiers(['no classifier'])).toEqual({ glosses: ['no classifier'], classifiers: [] });
   });
 
+  it('reads classifiers written inside a sense by newer CC-CEDICT exports', () => {
+    expect(extractClassifiers(['person; people (CL:個|个[ge4],位[wei4],名[ming2])'])).toEqual({
+      glosses: ['person; people'],
+      classifiers: ['个', '位', '名'],
+    });
+    expect(extractClassifiers(['bank (CL:家[jia1])', 'banking (attrib.)'])).toEqual({
+      glosses: ['bank', 'banking (attrib.)'],
+      classifiers: ['家'],
+    });
+  });
+
   it('also strips CVDICT "LT:" classifier glosses', () => {
     expect(extractClassifiers(['giáo viên', 'LT: 個|个[ge4], 位[wei4]'])).toEqual({
       glosses: ['giáo viên'],

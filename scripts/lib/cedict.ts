@@ -38,22 +38,34 @@ export function parseCedict(text: string): CedictEntry[] {
 
 /** CC-CEDICT writes "CL:"; CVDICT translates it to "LT:" (lượng từ). */
 const CLASSIFIER_PREFIX = /^(?:CL|LT):\s*/;
+/** Newer CC-CEDICT exports put classifiers inside a sense: "person; people (CL:個|个[ge4],位[wei4])". */
+const INLINE_CLASSIFIERS = /\s*\((?:CL|LT):\s*([^()]*)\)/g;
 
-/** Moves "CL:個|个[ge4],位[wei4]" glosses into a list of simplified classifiers. */
+function addClassifiers(list: string, classifiers: string[]): void {
+  for (const part of list.split(',')) {
+    const match = /^([^|[\]]+)(?:\|([^[\]]+))?\[/.exec(part.trim());
+    const simplified = match ? (match[2] ?? match[1]) : undefined;
+    if (simplified && !classifiers.includes(simplified)) classifiers.push(simplified);
+  }
+}
+
+/** Moves "CL:個|个[ge4],位[wei4]" glosses (whole or inline) into a list of simplified classifiers. */
 export function extractClassifiers(glosses: readonly string[]): { glosses: string[]; classifiers: string[] } {
   const kept: string[] = [];
   const classifiers: string[] = [];
   for (const gloss of glosses) {
     const prefix = CLASSIFIER_PREFIX.exec(gloss);
-    if (!prefix) {
-      kept.push(gloss);
+    if (prefix) {
+      addClassifiers(gloss.slice(prefix[0].length), classifiers);
       continue;
     }
-    for (const part of gloss.slice(prefix[0].length).split(',')) {
-      const match = /^([^|[\]]+)(?:\|([^[\]]+))?\[/.exec(part.trim());
-      const simplified = match ? (match[2] ?? match[1]) : undefined;
-      if (simplified && !classifiers.includes(simplified)) classifiers.push(simplified);
-    }
+    const stripped = gloss
+      .replace(INLINE_CLASSIFIERS, (_whole, list: string) => {
+        addClassifiers(list, classifiers);
+        return '';
+      })
+      .trim();
+    if (stripped) kept.push(stripped);
   }
   return { glosses: kept, classifiers };
 }
