@@ -17,4 +17,4 @@ X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
 ```
 
-Không phát hành công khai các file nhạc cho tới khi ledger giấy phép theo từng track được hoàn tất.
+Nhạc nền: `npm run build` mặc định chỉ đóng gói track có trạng thái `verified` trong [ledger giấy phép](MUSIC_LEDGER.md). Không đặt `HANZISTEP_MUSIC=identified` hoặc `all` cho bản public.

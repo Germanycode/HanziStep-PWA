@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { allowedTrackIds, isAllowed, MUSIC_LEDGER, parseMusicPolicy } from './src/features/music/ledger.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -54,6 +56,51 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * BUG-28: only music whose rights are proven may ship. `HANZISTEP_MUSIC`
+ * picks which ledger statuses a build includes:
+ * - `verified` (default for `vite build`): public releases.
+ * - `identified`: also tracks with a known source and licence still under review.
+ * - `all` (default for `vite dev`): every file, for the owner's private copy only.
+ * Excluded files are deleted from the build output, and a file missing from the
+ * ledger fails the build.
+ */
+function musicLicensing(): Plugin {
+  let outDir = 'dist';
+  let log: (message: string) => void = console.info;
+  let policy = parseMusicPolicy(undefined, 'verified');
+  return {
+    name: 'hanzistep-music-licensing',
+    config(_config, { command }) {
+      policy = parseMusicPolicy(process.env.HANZISTEP_MUSIC, command === 'build' ? 'verified' : 'all');
+      return { define: { __MUSIC_TRACK_IDS__: JSON.stringify(allowedTrackIds(policy)) } };
+    },
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+      log = (message) => config.logger.info(message);
+    },
+    closeBundle() {
+      const musicDir = join(outDir, 'music');
+      let files: string[];
+      try {
+        files = readdirSync(musicDir);
+      } catch {
+        return;
+      }
+      const byFile = new Map(MUSIC_LEDGER.map((entry) => [entry.file, entry]));
+      const unlisted = files.filter((file) => !byFile.has(file));
+      if (unlisted.length > 0) {
+        throw new Error(`Music files missing from the licence ledger: ${unlisted.join(', ')}`);
+      }
+      const removed = files.filter((file) => !isAllowed(byFile.get(file)!, policy));
+      for (const file of removed) rmSync(join(musicDir, file));
+      log(
+        `music policy "${policy}": shipped ${files.length - removed.length} track(s), excluded ${removed.length}`,
+      );
+    },
+  };
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
@@ -65,6 +112,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     contentSecurityPolicy(),
+    musicLicensing(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
