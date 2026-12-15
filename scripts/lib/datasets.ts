@@ -28,7 +28,7 @@ export const DOWNLOADS: readonly DownloadSpec[] = [
     id: 'cedict',
     url: 'https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz',
     file: 'cc-cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz',
-    sha256: '9e8c364a020db10248c6dcf686d1028e3f552474aa2b819b8199c39ff0949131',
+    sha256: '820c3572af885355920c52600a320750a3d5cd90c4c4e786ec8eb5c38ad8fe6f',
   },
   {
     id: 'cvdict',
@@ -50,7 +50,7 @@ export const DOWNLOADS: readonly DownloadSpec[] = [
   },
   {
     id: 'unihan',
-    url: 'https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip',
+    url: 'https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip',
     file: 'unihan/Unihan.zip',
     sha256: 'f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e',
   },
