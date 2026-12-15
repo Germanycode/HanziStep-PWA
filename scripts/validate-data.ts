@@ -88,8 +88,12 @@ async function main(): Promise<void> {
   // Dictionary
   const dict = JSON.parse(gunzipSync(await readFile(outPath('dict', 'dict.json.gz'))).toString('utf8')) as DictRow[];
   check(dict.length > 100_000, `dictionary should have > 100k rows, has ${dict.length}`);
-  const person = dict.find((row) => row[0] === '人' && row[2] === 'ren2');
-  check(person?.[5].includes('个'), '人 should list 个 as a classifier');
+  const personRows = dict.filter((row) => row[0] === '人' && row[2] === 'ren2');
+  const person = personRows[0];
+  check(
+    person?.[5].includes('个'),
+    `人 should list 个 as a classifier (rows for 人 ren2: ${JSON.stringify(personRows).slice(0, 600)})`,
+  );
   const female = dict.find((row) => row[0] === '女' && row[2] === 'nü3');
   check(female, '女 should be stored with pinyin "nü3"');
 
