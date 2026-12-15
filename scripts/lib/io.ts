@@ -25,6 +25,18 @@ export async function writeGzipJson(file: string, value: unknown): Promise<void>
   await writeOutput(file, gzipSync(Buffer.from(JSON.stringify(value)), { level: 9 }));
 }
 
+/** Thrown when a release-pinned download no longer matches its recorded bytes. */
+export class ChecksumMismatchError extends Error {
+  constructor(
+    readonly url: string,
+    readonly expected: string,
+    readonly actual: string,
+  ) {
+    super(`Checksum mismatch for ${url}; upstream content changed and the release lock must be reviewed.`);
+    this.name = 'ChecksumMismatchError';
+  }
+}
+
 /** Downloads `url` to `dest` unless it already exists (or `force`). */
 export async function download(url: string, dest: string, force = false, expectedSha256?: string): Promise<{ bytes: number; skipped: boolean }> {
   if (!force && existsSync(dest)) {
@@ -34,8 +46,9 @@ export async function download(url: string, dest: string, force = false, expecte
   const response = await fetch(url, { headers: { 'User-Agent': 'hanzistep-data-pipeline' } });
   if (!response.ok) throw new Error(`Download failed (${response.status}) for ${url}`);
   const buffer = Buffer.from(await response.arrayBuffer());
-  if (expectedSha256 && sha256(buffer) !== expectedSha256) {
-    throw new Error(`Checksum mismatch for ${url}; upstream content changed and the release lock must be reviewed.`);
+  const actualSha256 = sha256(buffer);
+  if (expectedSha256 && actualSha256 !== expectedSha256) {
+    throw new ChecksumMismatchError(url, expectedSha256, actualSha256);
   }
   await ensureDir(path.dirname(dest));
   const temporary = `${dest}.download-${process.pid}-${Date.now()}.tmp`;

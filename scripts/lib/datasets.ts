@@ -14,13 +14,13 @@ export interface DownloadSpec {
 export const DOWNLOADS: readonly DownloadSpec[] = [
   {
     id: 'hsk',
-    url: 'https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/HEAD/complete.min.json',
+    url: 'https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/7ac65bf1a6387d35f1ade478906172a19311c7f9/complete.min.json',
     file: 'complete-hsk-vocabulary/complete.min.json',
     sha256: '52d8e64ba65a6db4a38ea34302c6de5df53cdb5145254b25edcbf93b80676434',
   },
   {
     id: 'hsk-license',
-    url: 'https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/HEAD/LICENSE',
+    url: 'https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/7ac65bf1a6387d35f1ade478906172a19311c7f9/LICENSE',
     file: 'complete-hsk-vocabulary/LICENSE',
     sha256: '21094287f6e487f6978cf240c67603e4a0e9f341c6e732558d052feb44210c8f',
   },
@@ -32,19 +32,19 @@ export const DOWNLOADS: readonly DownloadSpec[] = [
   },
   {
     id: 'cvdict',
-    url: 'https://raw.githubusercontent.com/ph0ngp/CVDICT/HEAD/CVDICT.u8',
+    url: 'https://raw.githubusercontent.com/ph0ngp/CVDICT/c379d909e308343a247e51619f7839a2060a271c/CVDICT.u8',
     file: 'cvdict/CVDICT.u8',
     sha256: '4dde4b204193efa9c192d7f7daeab1bb579c8ccd7c41ed90d1b6caee22ba0948',
   },
   {
     id: 'hanviet',
-    url: 'https://raw.githubusercontent.com/ph0ngp/hanviet-pinyin-words/HEAD/src/hanvietData.js',
+    url: 'https://raw.githubusercontent.com/ph0ngp/hanviet-pinyin-words/a1292b0fdfbfeed41e08ae53e8bc4e01167bed28/src/hanvietData.js',
     file: 'hanviet/hanvietData.js',
     sha256: '2131eff4375fcd5033d0de3cc44babeebebd3c4236090826baf9e2aaef1b85ed',
   },
   {
     id: 'hanviet-license',
-    url: 'https://raw.githubusercontent.com/ph0ngp/hanviet-pinyin-words/HEAD/LICENSE',
+    url: 'https://raw.githubusercontent.com/ph0ngp/hanviet-pinyin-words/a1292b0fdfbfeed41e08ae53e8bc4e01167bed28/LICENSE',
     file: 'hanviet/LICENSE',
     sha256: '4c88b09e549ab516a6a7acb5b2091fb664dba39dd73e3530199c59783a819d25',
   },

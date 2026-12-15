@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { AUDIO_CMN, DOWNLOADS } from './lib/datasets';
-import { download, formatBytes, sha256, writeJson } from './lib/io';
+import { ChecksumMismatchError, download, formatBytes, sha256, writeJson } from './lib/io';
 import { rawPath } from './lib/paths';
 
 const force = process.argv.includes('--force');
@@ -38,9 +38,20 @@ function fetchAudioCmn(): void {
 
 async function main(): Promise<void> {
   const lock: Record<string, { url: string; file: string; bytes: number; sha256: string; checkedAt: string }> = {};
+  const mismatches: ChecksumMismatchError[] = [];
   for (const spec of DOWNLOADS) {
     const dest = rawPath(spec.file);
-    const { bytes, skipped } = await download(spec.url, dest, force, spec.sha256);
+    let result: { bytes: number; skipped: boolean };
+    try {
+      result = await download(spec.url, dest, force, spec.sha256);
+    } catch (error: unknown) {
+      if (!(error instanceof ChecksumMismatchError)) throw error;
+      // Keep checking the rest so one run reports every drifted source.
+      mismatches.push(error);
+      console.log(`${spec.id.padEnd(20)} CHECKSUM MISMATCH (now ${error.actual})`);
+      continue;
+    }
+    const { bytes, skipped } = result;
     lock[spec.id] = {
       url: spec.url,
       file: spec.file,
@@ -49,6 +60,12 @@ async function main(): Promise<void> {
       checkedAt: new Date().toISOString(),
     };
     console.log(`${spec.id.padEnd(20)} ${skipped ? 'already present' : 'downloaded'} (${formatBytes(bytes)})`);
+  }
+  if (mismatches.length > 0) {
+    const lines = mismatches.map((m) => `  ${m.url}\n    pinned ${m.expected}\n    now    ${m.actual}`);
+    throw new Error(
+      `${mismatches.length} pinned source(s) changed upstream; review them and update scripts/lib/datasets.ts:\n${lines.join('\n')}`,
+    );
   }
   fetchAudioCmn();
   await writeJson(rawPath('SOURCES.lock.json'), lock, true);
