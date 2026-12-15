@@ -11,6 +11,15 @@ describe('canAskOnDevice', () => {
     ).toBe(false);
   });
 
+  it('skips Linux even when the user agent string claims Windows', () => {
+    expect(
+      canAskOnDevice(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+        'Linux x86_64',
+      ),
+    ).toBe(false);
+  });
+
   it('still asks on Windows, macOS and Android', () => {
     expect(
       canAskOnDevice(
